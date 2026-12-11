@@ -166,7 +166,7 @@ class FileUploadResult
     {
         this.bytesSent = size;
         this.responseCode = code;
-        this.response = body ? stringify(response) : response; // avoid exceptions when (de)serializing
+        this.response = response ? stringify(response) : response; // avoid exceptions when (de)serializing
     }
 }
 
