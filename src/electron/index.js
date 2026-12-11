@@ -38,10 +38,9 @@ const DOWNLOAD_ALGO = "net";
 // const fetch = require('electron-fetch').default
 const FormData = require('form-data')
 
+const SaveStringify = require('safe-stable-stringify');
 
-import { configure as configureStringify } from 'safe-stable-stringify'
-
-const stringify = configureStringify({
+const stringify = SaveStringify.configure({
     bigint: true,
     circularValue: 'circle',
     deterministic: true,
