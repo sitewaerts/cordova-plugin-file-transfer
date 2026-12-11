@@ -39,6 +39,17 @@ const DOWNLOAD_ALGO = "net";
 const FormData = require('form-data')
 
 
+import { configure as configureStringify } from 'safe-stable-stringify'
+
+const stringify = configureStringify({
+    bigint: true,
+    circularValue: 'circle',
+    deterministic: true,
+    maximumDepth: 2
+})
+
+
+
 class FileTransferError
 {
     /**
@@ -56,8 +67,8 @@ class FileTransferError
         this.source = source;
         this.target = target;
         this.http_status = status;
-        this.body = body;
-        this.exception = exception;
+        this.body = body ? stringify(body) : body; // avoid exceptions when (de)serializing
+        this.exception = exception ? stringify(exception) : exception; // avoid exceptions when (de)serializing
     }
 }
 
@@ -156,7 +167,7 @@ class FileUploadResult
     {
         this.bytesSent = size;
         this.responseCode = code;
-        this.response = response;
+        this.response = body ? stringify(response) : response; // avoid exceptions when (de)serializing
     }
 }
 
@@ -221,7 +232,8 @@ const DOWNLOAD_IMPLS = {
                 }
 
                 // https://www.electronjs.org/docs/latest/api/session
-                // options of existing session@partition cannot be changed. so we always create a new in memory session without caching
+                // Options of existing session@partition cannot be changed. so we always create a new in memory session without caching.
+                // Caching is evil as even error responses would be cached.
                 const req = net.request({
                     method: 'GET',
                     url: source,
